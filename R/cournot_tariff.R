@@ -12,7 +12,7 @@
 #' @param cost A length k character vector equal to "linear" if a plant's marginal cost curve is assumed to be linear or
 #'  "constant" if a plant's marginal curve is assumed to be constant. Returns an error if a multi-plant firm with constant
 #'   marginal costs does not have capacity constraints.
-#' @param owner EITHER a vector of length n whose values indicate which plants are commonly owned OR an n x n matrix of ownership shares.
+#' @param owner Required. EITHER a vector of length n whose values indicate which plants are commonly owned OR an n x n matrix of ownership shares.
 #' @param mktElast A length k vector of product elasticities. Default is a length k vector of NAs
 #' @param tariffPre  An n x k matrix  where each element equals the \strong{current } \emph{ad valorem} tariff (expressed as a proportion of consumer price) imposed
 #'  on each product. Default is 0, which assumes no tariff.
@@ -31,7 +31,7 @@
 #'@param productsPre An n x k matrix that equals TRUE if under the current tariff regime, a plant produces a product. Default is TRUE if 'quantities' is not NA.
 #'@param productsPost An n x k matrix that equals TRUE if under the new tariff regime, a plant produces a product. Default equals 'productsPre'.
 #'@param quantityStart A length k vector of quantities used as the initial guess in the nonlinear equation solver. Default is 'quantities'.
-#'@param control.slopes A list of  \code{\link{optim}}  control parameters passed to the calibration routine optimizer
+#'@param control.slopes A list of  \code{\link[stats]{optim}}  control parameters passed to the calibration routine optimizer
 #'  (typically the \code{calcSlopes} method).
 #' @param control.equ A list of  \code{\link[BB]{BBsolve}} control parameters passed to the non-linear equation solver
 #'  (typically the \code{calcPrices} method).
@@ -137,23 +137,8 @@ cournot_tariff <- function(
   }
 
 
-  if(is.null(owner)){
-
-    warning("'owner' is NULL. Assuming each product is owned by a single firm.")
-    owner <-  diag(nprods)
-
-  }
-
-
-  else if(!is.matrix(owner)){
-
-    owner <- factor(owner, levels = unique(owner))
-    owner = model.matrix(~-1+owner)
-    owner = tcrossprod(owner)
-
-
-
-  }
+  owner <- .owner_to_matrix(owner, nrow(quantities),
+                            "'owner' must be supplied as a length-n plant vector or n x n plant ownership matrix")
 
 
   ownerPre <- owner
