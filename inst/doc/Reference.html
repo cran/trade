@@ -11,7 +11,7 @@
 
 <meta name="author" content="Charles Taragin" />
 
-<meta name="date" content="2026-08-26" />
+<meta name="date" content="2026-12-16" />
 
 <title>trade Reference Manual</title>
 
@@ -1516,7 +1516,7 @@ div.tocify {
 
 <h1 class="title toc-ignore"><code>trade</code> Reference Manual</h1>
 <h4 class="author">Charles Taragin</h4>
-<h4 class="date">2026-08-26</h4>
+<h4 class="date">2026-12-16</h4>
 
 </div>
 
@@ -1550,7 +1550,7 @@ have the flexibility to run this software wherever and whenever they
 wish, but they can also modify and extend the software as they see
 fit. We hope that having this collection of tools on a common, open
 source platform will facilitate discussion and collaboration among practitioners.</p>
-<p>Third, <code>trade</code> includes a web interface built using <code>shiny</code>. While this interface does not give users access to the full array of functionality in <code>trade</code>, it is simple to use and may provide first-time users, particularly those who are unfamiliar with <strong>R</strong>, a gentler introduction to <code>trade</code>. The interface may be invoked using the <code>ct_shiny</code> function in the <code>competitiontoolbox</code> package.</p>
+<p>Third, the optional graphical interface is distributed separately. After installing <code>competitiontoolbox</code>, run <code>competitiontoolbox::ct_shiny()</code> to open it.</p>
 <p>Finally, the functions included in <code>trade</code> typically require relatively little information to generate a prediction.</p>
 <p>The limited information needed for the economic models used in <code>trade</code> comes at some
 cost. First, the output of these models is sensitive to the
@@ -1647,11 +1647,10 @@ represented using the following matrix notation:
 and margins, <span class="math inline">\(E = \left(\begin{smallmatrix}  \epsilon_{11}&amp;\ldots&amp;\epsilon_{1n}\\\vdots  &amp;\ddots&amp;\vdots\\\epsilon_{n1}&amp;\ldots&amp;\epsilon_{nn} \end{smallmatrix}\right)\)</span>
 is a <span class="math inline">\(n \times n\)</span> matrix of own- and cross-price elasticities, and
 <span class="math inline">\(\Omega=\left(\begin{smallmatrix}  \omega_{11}(1-t_1)&amp;\ldots&amp;\omega_{1n}(1-t_1)\\\vdots  &amp;\ddots&amp;\vdots\\\omega_{n1}(1-t_n)&amp;\ldots&amp;\omega_{nn}(1-t_n)\end{smallmatrix}\right)\)</span>
-is an <span class="math inline">\(n \times n\)</span> matrix whose <span class="math inline">\(i,j\)</span>th element equals <span class="math inline">\(\omega_{ij}\)</span>,
-the share of product <span class="math inline">\(j\)</span>’s profits owned by the firm setting product <span class="math inline">\(i\)</span>’s
-price, multiplied by <span class="math inline">\(1-t_i\)</span>, product <span class="math inline">\(i\)</span>’s tariff rate. In many cases,
-product <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> are wholly owned by a single firm, in which cases <span class="math inline">\(\omega_{ij}\)</span> equals 1 if <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> are owned by the same firm
-and 0 otherwise.
+has entries <span class="math inline">\(\omega_{ij}(1-t_i)\)</span>. Here <span class="math inline">\(\omega_{ij}\)</span> is the weight
+on profit from product <span class="math inline">\(i\)</span> when setting the price of product <span class="math inline">\(j\)</span>, and
+<span class="math inline">\(1-t_i\)</span> is the fraction of the buyer price retained by the seller.
+Under full ownership the weight is one for products of the same firm and zero otherwise.
 ‘<span class="math inline">\(diag\)</span>’ returns the diagonal of a square matrix and ‘<span class="math inline">\(\circ\)</span>’ is the Hadamard (entry-wise) product operator.</p>
 <p>The solution to system <a href="#eq:FOC">(2.1)</a> yields equilibrium prices conditional on the ownership structure <span class="math inline">\(\Omega\)</span> and tariffs <span class="math inline">\(t_i,\forall i\in n\)</span>. A change in tariff policy is modeled as the solution to system <a href="#eq:FOC">(2.1)</a> where <span class="math inline">\(\Omega\)</span> and <span class="math inline">\(\hat{c}_i,\forall i\in n\)</span> are updated to reflect the change in tariffs.</p>
 <div id="quotas" class="section level3" number="2.1.1">
@@ -1680,13 +1679,13 @@ written as</p>
 \tag{2.2}
 \end{align}\]</span></p>
 <p>The FOCs for the quota-constrained Bertrand game (equation
-) suffer from an additional complication: the 
+<a href="#eq:FOCC">(2.2)</a>) suffer from an additional complication: the 
 function introduces a kink that can make it difficult for the
 non-linear equation solver to find equilibrium
 prices. <span class="citation">Froeb, Tschantz, and Crooke (<a href="#ref-Froeb2003" role="doc-biblioref">2003</a>)</span> suggests replacing equation
 <a href="#eq:FOCC">(2.2)</a> with
 <span class="math display">\[\begin{align*}
- FOC_i +  q_i - t_i + \sqrt{FOC_i^2 + (q_i - t_i)^2}=0,&amp; i=1,\ldots,n
+ FOC_i +  q_i - \overline{q}_i + \sqrt{FOC_i^2 + (q_i - \overline{q}_i)^2}=0,&amp; i=1,\ldots,n
 \end{align*}\]</span></p>
 <p>which has the same roots as equation <a href="#eq:FOCC">(2.2)</a>, but is
 smoother. The method for all classes based on the
@@ -1813,7 +1812,7 @@ available in the market or the outside option.<a href="#fn6" class="footnote-ref
 purchases product <span class="math inline">\(i\in I\)</span> is given by</p>
 <p><span class="math display">\[\begin{align*}
  r_i=&amp; r_{i|I}r_I,&amp;\\
-  r_i=&amp; \frac{V_i}{\sum\limits_{k \in n}V_k}&amp; \mbox{for all $i \in n$},\\
+  r_{i|I}=&amp; \frac{V_i}{\sum\limits_{k \in I}V_k}&amp; \mbox{for all $i \in I$},\\
    r_I=&amp;1-r_0,&amp;
 \end{align*}\]</span>
 where <span class="math inline">\(r_{i|I}\)</span> is product <span class="math inline">\(i\)</span>’s <em>revenue</em> share, conditional on a product being chosen from the set of inside goods <span class="math inline">\(I\)</span>, <span class="math inline">\(r_0\)</span> is the <em>revenue</em> share of the outside good, and <span class="math inline">\(V_i\)</span> is the (average) indirect utility that a consumer receives from purchasing product <span class="math inline">\(i\)</span>. We assume that <span class="math inline">\(V_i\)</span> takes on the following form
@@ -1824,9 +1823,9 @@ where <span class="math inline">\(r_{i|I}\)</span> is product <span class="math 
 <span class="math display">\[\begin{align*}
   \epsilon_{ii}=&amp; -\gamma + (\gamma-1)r_i, \\
   \epsilon_{ij}=&amp; (\gamma-1)r_j,\\
-   \epsilon=&amp;(1 -\gamma)\overline{p}r_0,
+   \epsilon=&amp;(1 -\gamma)r_0-1,
 \end{align*}\]</span></p>
-<p>where <span class="math inline">\(\overline{p}\)</span> is the <em>revenue</em> share-weighted average price of the inside goods.</p>
+<p>where <span class="math inline">\(r_0\)</span> is the revenue share of the outside good.</p>
 <p>Functional form differences aside, one important difference between
 the CES and Logit demand systems is that the Logit model’s choice
 probabilities are based on <em>quantity</em> shares, while the CES model’s
@@ -1834,7 +1833,7 @@ choice probabilities are based on <em>revenue</em> shares.</p>
 <p>Like Logit demand, CES demand has <span class="math inline">\(|I|+2\)</span> parameters to estimate (<span class="math inline">\(|I|\)</span> <span class="math inline">\(\delta\)</span>s, <span class="math inline">\(\gamma\)</span>, and <span class="math inline">\(r_0\)</span>)
 and up to <span class="math inline">\(2|I| + 1\)</span> equations with which to estimate them (up to
 <span class="math inline">\(|I|\)</span> complete FOCs, <span class="math inline">\(|I|\)</span>
-choice probabilities, and the market elasticity equation). <code>ces</code> exploits this over-identification
+choice probabilities, and the market elasticity equation). <code>bertrand_tariff(demand = &quot;ces&quot;, ...)</code> exploits this over-identification
 by employing a minimum distance algorithm to find the
 values for <span class="math inline">\(\gamma\)</span> and <span class="math inline">\(r_0\)</span> that best satisfy all the equations for which there
 are data, subject to the constraints that <span class="math inline">\(\gamma\)</span> is greater than 1 and <span class="math inline">\(r_0\)</span> is between 0 and 1.
@@ -1873,17 +1872,11 @@ Roughly speaking, <span class="math inline">\(\epsilon\)</span> controls
 the extent to which consumers substitute to products outside
 the <span class="math inline">\(n\)</span> products included in the simulation
 given a small change in market-wide product prices. Here, we assume that <span class="math inline">\(\epsilon\)</span> is a parameter whose value is not a function of product prices.<a href="#fn10" class="footnote-ref" id="fnref10"><sup>10</sup></a></p>
-<p>The <code>calcSlopes</code> method, called by the <code>aids</code>
+<p>The <code>calcSlopes</code> method, called by the <code>bertrand_tariff(demand = &quot;aids&quot;, ...)</code>
 function to calibrate the AIDS parameters, uses a minimum distance algorithm to find the <span class="math inline">\(\epsilon\)</span> (if not supplied using the ‘mktElast’ argument) and a single diagonal element of <span class="math inline">\(B\)</span> that best satisfy i) all the FOCs for which there is sufficient information and ii) the diversion equations <span class="math inline">\(d_{ij}=-\frac{\beta_{ji}}{\beta_{ii}}\)</span>, and iii) the market elasticity (if supplied using the ‘mktElast’ argument). The <span class="math inline">\(\beta_{ii}\)</span>’s are recovered from the fact that <span class="math inline">\(\sum_{j}d_{ij}=0\)</span>; customers must switch to a product included in the model.</p>
-<p>Another distinguishing feature of the LA-AIDS model is that it does not require any information on product
-prices in order to simulate tariff price effects. The LA-AIDS accomplishes this by
-using the supplied margin and revenue information to estimate <span class="math inline">\(B\)</span>, but not <span class="math inline">\(\alpha\)</span>. There are,
-however, a few drawbacks to not using pricing information. First, while
-tariff-specific price <em>changes</em> may be calculated, pre- and post-tariff
-price <em>levels</em> cannot. Second, welfare measures like
-compensating variation cannot be calculated. Prices are an optional
-input to <code>aids</code> and <code>pcaids</code>, and when they are supplied both
-price levels and welfare measures may be calculated.</p>
+<p>Supply product prices and quantities to <code>bertrand_tariff(demand = &quot;aids&quot;, ...)</code>
+to recover price levels and evaluate welfare. Revenue shares alone do not
+identify the baseline price levels.</p>
 </div>
 </div>
 </div>
@@ -1912,7 +1905,8 @@ causes foreign firms to restrict plant output, which in turn raises product pric
 <p>The <code>LogitCournot</code> calibration can use observed diversion ratios. The <code>LogitCournotALM</code> calibration treats the outside share as unobserved and uses additional margin and/or aggregate elasticity information to estimate it.</p>
 <p>The main inputs to <code>logit_cournot_tariff</code> are product prices, product quantities or shares, product margins, ownership, and the current and proposed tariff vectors. When quantities are supplied, <code>trade</code> converts them to quantity shares and uses total quantity as the inside market size. This is the same data layout used by the differentiated-product tariff functions, not the plant-by-product quantity matrix used by <code>cournot_tariff</code>.</p>
 <p>For example, the beer data used throughout this vignette can be simulated under differentiated-product Logit Cournot as follows:</p>
-<pre class="r"><code>prodNames &lt;- c(&quot;BUD&quot;, &quot;OLD STYLE&quot;, &quot;MILLER&quot;, &quot;MILLER-LITE&quot;,
+<pre class="r"><code>library(trade)
+prodNames &lt;- c(&quot;BUD&quot;, &quot;OLD STYLE&quot;, &quot;MILLER&quot;, &quot;MILLER-LITE&quot;,
                &quot;OTHER-LITE&quot;, &quot;OTHER-REG&quot;)
 owner &lt;- c(&quot;BUD&quot;, &quot;OLD STYLE&quot;, &quot;MILLER&quot;, &quot;MILLER&quot;,
            &quot;OTHER-LITE&quot;, &quot;OTHER-REG&quot;)
@@ -1930,9 +1924,15 @@ result.logit.cournot &lt;- logit_cournot_tariff(
   labels = prodNames
 )
 
-print(result.logit.cournot)
-summary(result.logit.cournot)
-calcDiagnostics(result.logit.cournot)</code></pre>
+round(cbind(before = calcPrices(result.logit.cournot),
+            after = calcPrices(result.logit.cournot, FALSE)), 5)</code></pre>
+<pre><code>##             before   after
+## BUD         0.0441 0.04410
+## OLD STYLE   0.0328 0.03280
+## MILLER      0.0409 0.04090
+## MILLER-LITE 0.0396 0.03960
+## OTHER-LITE  0.0387 0.04001
+## OTHER-REG   0.0497 0.05040</code></pre>
 <p>If the outside share is not observed, users can instead use the ALM calibration by supplying an aggregate market elasticity and setting <code>calibration = &quot;alm&quot;</code>:</p>
 <pre class="r"><code>result.logit.cournot.alm &lt;- logit_cournot_tariff(
   prices = price,
@@ -1945,44 +1945,60 @@ calcDiagnostics(result.logit.cournot)</code></pre>
   labels = prodNames
 )
 
-summary(result.logit.cournot.alm, market = TRUE)
-CV(result.logit.cournot.alm)
-elast(result.logit.cournot.alm, preMerger = TRUE)
-diversion(result.logit.cournot.alm, preMerger = TRUE)</code></pre>
+summary(result.logit.cournot.alm, market = TRUE)</code></pre>
+<pre><code>## 
+## Merger simulation results under &#39;TariffLogitCournotALM&#39; demand:
+## 
+##  Domestic Firm Price Change (%)
+##                               0
+##  Foreign Firm Price Change (%)
+##                            5.4
+##  Industry Price Change (%)
+##                        1.8
+##  Consumer Harm ($)
+##               0.07
+##  Domestic Firm Benefit ($)
+##                       0.03
+##  Foreign Firm Harm ($)
+##                   0.14
+##  Gov&#39;t Revenue ($)
+##               0.14
+##  Net Domestic Harm ($)
+##                  -0.09
+##  Net Total Harm ($)
+##                0.05</code></pre>
 <p>The <code>calibration = &quot;auto&quot;</code> default uses the ALM path when <code>mktElast</code> is supplied and diversion data are missing; otherwise it uses the diversion-ratio calibration. In either case, the reported price and welfare results are tariff simulations, not ownership-change merger simulations.</p>
 </div>
 <div id="the-game-1" class="section level2" number="3.2">
 <h2><span class="header-section-number">3.2</span> The Game</h2>
-<p>Suppose that there are <span class="math inline">\(K\)</span> firms in a
-market, each producing a subset <span class="math inline">\(J_k\)</span> of <span class="math inline">\(J\)</span> products. Further, suppose that that each of the <span class="math inline">\(k \in K\)</span> firms manufactures its <span class="math inline">\(J_k\)</span> products at <span class="math inline">\(n_k\)</span>
-plants. Let <span class="math inline">\(n = \sum_{k\in K} n_k\)</span> denote the total number of plants producing any of the <span class="math inline">\(J\)</span> products. The Cournot model assumes that firms
-simultaneously set the amount of each product produced at each plant in order to maximize
-their profits. This model also assumes that all firms can perfectly observe each
-others’ quantities, and costs, as well as the demand for each product. Further, suppose that the government imposes an <em>ad valorem</em> tariff <span class="math inline">\(t_i\)</span> on a subset of products produced at plants located abroad. Note that we assume that the tariff is calculated as a proportion of <strong>consumer</strong> price, so that the price received by the firm is <span class="math inline">\(1-t_i\)</span> the price faced by consumers.</p>
-<p>Functions in <code>trade</code>’s Cournot model also adopt the additional assumption that each firm’s plant has its own distinct marginal cost
-technology.</p>
-<p>Firm <span class="math inline">\(k \in K\)</span> chooses product output at each plant <span class="math inline">\(\{q_j^r\}_{\substack{j\in j_k,\\ r\in n_k}}\)</span> so as to maximize profits. Mathematically, firm <span class="math inline">\(k\)</span> solves:</p>
-<p><span class="math display">\[\begin{align*}
-\max_{{\{q_j^r\}}_{\substack{j\in J_k,\\ r\in n_k}}} &amp; \sum_{\substack{j\in J_k,\\ r\in n_k}}p_jq_j^r(1-t_j^r) - \sum_{r\in n_k}c^r(q^r)
-\end{align*}\]</span>
-subject to
-<span class="math display">\[\begin{align*}
-  &amp; q_j^r \ge 0,&amp;\\
-  &amp; q^r = \sum_{j \in J_k} q_j^r &amp;\\
-\end{align*}\]</span></p>
-<p>where <span class="math inline">\(p_j\)</span>, the price sold of product <span class="math inline">\(j\)</span>, is assumed to
-be a twice differentiable function of <em>all</em> firm quantities with <span class="math inline">\(\frac{\partial p_j}{\partial q_j^r}&lt; 0\)</span> for all plants <span class="math inline">\(r\)</span> and products <span class="math inline">\(j\)</span>. Likewise, additively separable plant variable costs <span class="math inline">\(c^r\)</span> assumed to be twice differentiable with <span class="math inline">\(\frac{\partial c^r}{\partial q_j^r}&gt; 0\)</span> . Finally, <span class="math inline">\(t_j^r\)</span> is the tariff imposed on plant <span class="math inline">\(r\)</span> producing product <span class="math inline">\(j\)</span>.</p>
-<p>Differentiating profits with respect to each <span class="math inline">\(q_j^r\)</span> yields the following first order conditions (FOCs):</p>
-<p><span class="math display">\[\begin{align}
-  \partial q_j^r&amp;\equiv p_j + \sum_{l\in n_k}q_j^l\frac{\partial p_j}{\partial q_j^r} - \frac{\partial c^r}{\partial q_j^r}\frac{1}{1-t_j^r}=0&amp; \mbox{ for all $j\in J_k$, $r\in n_k$}\label{eqn:cournotFOC} 
-\end{align}\]</span></p>
+<p>Firm <span class="math inline">\(k\)</span> chooses quantities <span class="math inline">\(q_j^r\)</span> for product <span class="math inline">\(j\)</span> at each of its
+plants <span class="math inline">\(r \in n_k\)</span>. Total output of product <span class="math inline">\(j\)</span> is <span class="math inline">\(Q_j=\sum_r q_j^r\)</span>.
+Plant output <span class="math inline">\(q^r=\sum_j q_j^r\)</span> cannot exceed capacity <span class="math inline">\(K_r\)</span>.
+A tariff <span class="math inline">\(t_j^r\)</span> leaves the plant with <span class="math inline">\((1-t_j^r)p_j(Q_j)\)</span> per unit.
+The firm maximizes</p>
+<p><span class="math display">\[
+\sum_{r\in n_k}\left[\sum_j (1-t_j^r)p_j(Q_j)q_j^r-c^r(q^r)\right]
+\]</span></p>
+<p>subject to <span class="math inline">\(q_j^r\geq 0\)</span> and <span class="math inline">\(q^r\leq K_r\)</span>. For each product the plant can supply,</p>
+<p><span class="math display">\[
+(1-t_j^r)p_j(Q_j)+p&#39;_j(Q_j)\sum_{l\in n_k}(1-t_j^l)q_j^l
+- {c^r}&#39;(q^r) \leq \lambda_r.
+\]</span></p>
+<p>Equality holds at positive output. The capacity shadow value <span class="math inline">\(\lambda_r\)</span>
+is nonnegative and vanishes when capacity is slack. The second term captures
+how an extra unit reduces net revenue at every plant the firm owns.
+Each plant’s tariff therefore matters even when only one plant expands.</p>
 </div>
-<div id="calibrating-model-demand-and-cost-parameters-1" class="section level2" number="3.3">
-<h2><span class="header-section-number">3.3</span> Calibrating Model Demand and Cost Parameters</h2>
-<p>The Cournot model can yield different equilibrium quantity and price predictions depending on 1) the curvature of plant variable costs and 2) the curvature of demand. <code>trade</code> allows users to explore the consequences of different cost and demand assumptions.</p>
-<p>Currently, <code>cournot</code> contains two different ways to specify plant costs. First, users can set the ‘cost’ option equal to a <span class="math inline">\(n\)</span>-length character vector whose values are either equal to “linear” for linear marginal costs (<span class="math inline">\(\frac{\partial c^r}{\partial q_j^r}= 0.5\gamma_r\sum_{j\in n_r}q_j^r\)</span>) or “constant” for constant marginal costs (<span class="math inline">\(\frac{\partial c^r}{\partial q_j^r}= \gamma_r\)</span>) . When the ‘cost’ option is employed, <code>cournot</code>’s <code>calcSlopes</code> method uses observed costs (implied by predicted margins and prices) and prices to calibrate plant-level cost parameters <span class="math inline">\(\gamma_r\)</span>.</p>
-<p>Alternatively, users can specify both plant-level marginal and variable costs. Marginal costs may be specified by setting the ‘mcfunPre’ argument equal to a length <span class="math inline">\(n\)</span> list of functions that each take as an input the vector of product quantities produced at a plant and then return the marginal cost associated with producing that level of output at that plant. Likewise, the ‘vcfunPre’ argument can be similarly used to specify plant-level variable costs. Note that when marginal costs and variable costs are specified in this manner, <code>cournot</code> makes no attempt to calibrate any parameters on the cost side.</p>
-<p>Currently, <code>cournot</code> allows users to specify that product demand is either linear (<span class="math inline">\(p_j=b_j + a_j\sum_{k\in n}q_j^k\)</span>) or log-linear (<span class="math inline">\(\ln(p_j)=b_j + a_j\ln(\sum_{k\in n}q_j^k)\)</span>). Users can specify product demand by setting <code>cournot</code>‘s ’demand’ argument equal to a <span class="math inline">\(j\)</span>-length character vector equal to either “linear” for linear demand or “log” for log-linear demand.</p>
+<div id="calibrating-demand-and-costs" class="section level2" number="3.3">
+<h2><span class="header-section-number">3.3</span> Calibrating demand and costs</h2>
+<p>In <code>cournot_tariff()</code>, specify inverse demand for each product using
+<code>&quot;linear&quot;</code> for <span class="math inline">\(p_j=b_j+a_jQ_j\)</span> or <code>&quot;log&quot;</code> for <span class="math inline">\(\log p_j=b_j+a_j\log Q_j\)</span>.
+The <code>cost</code> argument selects a marginal cost schedule for each plant.
+With <code>&quot;linear&quot;</code>, marginal cost is <span class="math inline">\(q^r/\gamma_r\)</span> and variable cost is
+<span class="math inline">\((q^r)^2/(2\gamma_r)\)</span>. With <code>&quot;constant&quot;</code>, marginal cost is <span class="math inline">\(\gamma_r\)</span>.
+For calibration, express margins relative to the price retained after duty.
+Alternatively, supply one marginal and variable cost function per plant in
+<code>mcfunPre</code> and <code>vcfunPre</code>. Each function receives the plant’s vector of product quantities.</p>
 <!-- ## Simulating Merger Effects -->
 <!-- ### Summarizing Results -->
 <!-- The `summary` method may be used to summarize the results of a -->
